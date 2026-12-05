@@ -1,4 +1,4 @@
-"""Install the Codex and Claude statusline settings for this checkout."""
+"""Install the Codex and Claude statuslines, skills, plugins and MCP servers."""
 
 import hashlib
 from io import BytesIO
@@ -26,6 +26,53 @@ RELEASE = (
 ARCHIVE_SHA256 = "f4675ebd5135c5ae8b06813a9247d5cc214a54c1e21f0b9a9103900784addd78"
 EXE_SHA256 = "7675d0f5d824da50c6c4eab749efb69d3004f883c678a96fe0a87a3c33d23860"
 SERVER = "agent-statusline-context"
+
+# Skills, plugins and MCP servers. Every command is safe to run again.
+# Add or remove entries here when you change what is installed.
+def skill(repo, name, *agents):
+    agent_args = [arg for agent in agents for arg in ("-a", agent)]
+    return f"{name} skill", ["npx", "-y", "skills", "add", repo, "--skill", name, "-g", "-y", *agent_args]
+
+
+EXTENSIONS = [
+    skill("vercel-labs/skills", "find-skills", "claude-code", "codex"),
+    skill("Unity-Technologies/skills", "unity-cli", "claude-code", "codex"),
+    skill("xikhar/pixelcore", "pixelcore", "claude-code"),
+    ("graphify package", [sys.executable, "-m", "pip", "install", "graphifyy==0.9.52"]),
+    ("graphify skill", [sys.executable, "-m", "graphify", "install", "--platform", "claude"]),
+    ("REA MCP and skill", ["npx", "-y", "rea-agents@6.8.0", "setup", "--yes", "--client", "claude_code", "--client", "codex"]),
+    *[(f"Claude marketplace {repo}", ["claude", "plugin", "marketplace", "add", repo]) for repo in (
+        "cathrynlavery/diagram-design",
+        "DietrichGebert/ponytail",
+        "JuliusBrussee/caveman",
+        "patch-gg/pixelfx",
+        "openai/codex-plugin-cc",
+        "Unity-Technologies/unity-agent-plugin",
+    )],
+    *[(f"Claude plugin {plugin}", ["claude", "plugin", "install", plugin]) for plugin in (
+        "diagram-design@diagram-design",
+        "ponytail@ponytail",
+        "caveman@caveman",
+        "pixelfx@pixelfx",
+    )],
+]
+# Added only when missing; a stdio server is skipped while its command is not installed.
+CLAUDE_MCP = {
+    "unity-editor-mcp": {
+        "type": "stdio",
+        "command": (Path(os.environ.get("LOCALAPPDATA", "")) / "Unity" / "bin" / "unity.exe").as_posix(),
+        "args": [
+            "mcp", "--project-path",
+            (Path.home() / "Desktop" / "GitHub" / "GitDesktop" / "Capstone_Design").as_posix(),
+            "--no-banner",
+        ],
+        "env": {},
+    },
+}
+CODEX_MCP = {
+    "notion": {"url": "https://mcp.notion.com/mcp"},
+    "unityMCP": {"url": "http://127.0.0.1:8080/mcp"},
+}
 
 
 def write_atomic(path, data, original=None):
@@ -122,6 +169,7 @@ def configure_codex(codex, agent, wrapper):
             "enabled": True,
         },
         "tui.status_line_provider": {"server": SERVER, "tool": "statusline"},
+        **{f"mcp_servers.{name}": server for name, server in CODEX_MCP.items()},
     }
     edits = [
         {"keyPath": key, "value": value, "mergeStrategy": "replace"}
@@ -177,10 +225,30 @@ def claude_settings(bash, statusline):
     return path, updated, original
 
 
+def run(name, command):
+    print(f"Installing {name}...", flush=True)
+    result = subprocess.run([shutil.which(command[0]) or command[0], *command[1:]])
+    return [] if result.returncode == 0 else [name]
+
+
+def install_extensions(claude):
+    failed = []
+    for name, command in EXTENSIONS:
+        failed += run(name, command)
+    for name, server in CLAUDE_MCP.items():
+        if subprocess.run([claude, "mcp", "get", name], capture_output=True).returncode == 0:
+            continue
+        if "command" in server and not shutil.which(server["command"]):
+            print(f"Skipped Claude MCP {name}: {server['command']} is not installed.")
+            continue
+        failed += run(f"Claude MCP {name}", [claude, "mcp", "add-json", "-s", "user", name, json.dumps(server)])
+    return failed
+
+
 def main():
     if os.name != "nt":
         raise RuntimeError("This setup targets Windows with Git for Windows.")
-    commands = {name: shutil.which(name) for name in ("codex", "claude", "git", "jq")}
+    commands = {name: shutil.which(name) for name in ("codex", "claude", "git", "jq", "npx")}
     missing = [name for name, path in commands.items() if path is None]
     if missing:
         raise RuntimeError(f"Install these commands and reopen PowerShell: {', '.join(missing)}.")
@@ -195,7 +263,12 @@ def main():
     if update is not None:
         path, content, original = update
         write_atomic(path, content, original=original)
-    print("Claude Code statusline configured. Reopen both CLIs to check their footers.")
+    print("Claude Code statusline configured.")
+
+    failed = install_extensions(commands["claude"])
+    if failed:
+        raise RuntimeError(f"These installs failed; fix them and run setup again: {', '.join(failed)}.")
+    print("Skills, plugins and MCP servers installed. Reopen both CLIs to check them.")
 
 
 if __name__ == "__main__":
