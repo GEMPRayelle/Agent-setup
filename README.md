@@ -3,6 +3,13 @@ Claude, Codex 개인 Setting
 
 ## 상태줄 구성
 
+```text
+statuslines/
+├── codex/agent-statusline-context.py
+├── claude/statusline.sh
+└── setup.ps1
+```
+
 - **Codex CLI** — 컨텍스트 사용·최대 토큰과 사용률, 5h·7d 잔여율 10칸 막대, 오른쪽에 모은 초기화 시간
 - **Claude Code** — 모델·추론 강도·작업 폴더·브랜치·컨텍스트 토큰, 둘째 줄에 한도 막대와 초기화 시간
 
