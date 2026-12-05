@@ -36,7 +36,6 @@ cd Agent-setup
 |---|---|---|
 | 스킬 | `find-skills`, `unity-cli` ([skills CLI](https://github.com/vercel-labs/skills)) | Claude, Codex |
 | 스킬 | `pixelcore` ([xikhar/pixelcore](https://github.com/xikhar/pixelcore)) | Claude |
-| 스킬 | `graphify` (`graphifyy` 0.9.52 pip 패키지) | Claude |
 | 스킬 + MCP | `reverse-engineer-anything` + `rea` (`rea-agents@6.8.0 setup`) | Claude, Codex |
 | 플러그인 | `diagram-design`, `ponytail`, `caveman`, `pixelfx` (+ `openai-codex`, `unity-agent-plugin` 마켓플레이스) | Claude |
 | MCP | `unity-editor-mcp` (Unity CLI가 있을 때만, `Capstone_Design` 프로젝트 고정) | Claude |
