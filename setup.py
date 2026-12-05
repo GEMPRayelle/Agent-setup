@@ -59,11 +59,7 @@ CLAUDE_MCP = {
     "unity-editor-mcp": {
         "type": "stdio",
         "command": (Path(os.environ.get("LOCALAPPDATA", "")) / "Unity" / "bin" / "unity.exe").as_posix(),
-        "args": [
-            "mcp", "--project-path",
-            (Path.home() / "Desktop" / "GitHub" / "GitDesktop" / "Capstone_Design").as_posix(),
-            "--no-banner",
-        ],
+        "args": ["mcp", "--no-banner"],
         "env": {},
     },
 }

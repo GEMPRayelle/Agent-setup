@@ -38,7 +38,7 @@ cd Agent-setup
 | 스킬 | `pixelcore` ([xikhar/pixelcore](https://github.com/xikhar/pixelcore)) | Claude |
 | 스킬 + MCP | `reverse-engineer-anything` + `rea` (`rea-agents@6.8.0 setup`) | Claude, Codex |
 | 플러그인 | `diagram-design`, `ponytail`, `caveman`, `pixelfx` (+ `openai-codex`, `unity-agent-plugin` 마켓플레이스) | Claude |
-| MCP | `unity-editor-mcp` (Unity CLI가 있을 때만, `Capstone_Design` 프로젝트 고정) | Claude |
+| MCP | `unity-editor-mcp` (Unity CLI가 있을 때만) | Claude |
 | MCP | `notion`, `unityMCP` (`http://127.0.0.1:8080/mcp`) | Codex |
 
 스킬이나 MCP를 새로 설치했다면 같은 명령을 목록에 한 줄 추가하고 커밋하세요.
