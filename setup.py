@@ -38,7 +38,7 @@ EXTENSIONS = [
     skill("vercel-labs/skills", "find-skills", "claude-code", "codex"),
     skill("Unity-Technologies/skills", "unity-cli", "claude-code", "codex"),
     skill("xikhar/pixelcore", "pixelcore", "claude-code"),
-    ("REA MCP and skill", ["npx", "-y", "rea-agents@6.8.0", "setup", "--yes", "--client", "claude_code", "--client", "codex"]),
+    ("REA MCP and skill", ["npx", "-y", "rea-agents@7.2.0", "setup", "--yes", "--client", "claude_code", "--client", "codex"]),
     *[(f"Claude marketplace {repo}", ["claude", "plugin", "marketplace", "add", repo]) for repo in (
         "cathrynlavery/diagram-design",
         "DietrichGebert/ponytail",

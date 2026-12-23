@@ -36,7 +36,7 @@ cd Agent-setup
 |---|---|---|
 | 스킬 | `find-skills`, `unity-cli` ([skills CLI](https://github.com/vercel-labs/skills)) | Claude, Codex |
 | 스킬 | `pixelcore` ([xikhar/pixelcore](https://github.com/xikhar/pixelcore)) | Claude |
-| 스킬 + MCP | `reverse-engineer-anything` + `rea` (`rea-agents@6.8.0 setup`) | Claude, Codex |
+| 스킬 + MCP | `reverse-engineer-anything` + `rea` (`rea-agents@7.2.0 setup`) | Claude, Codex |
 | 플러그인 | `diagram-design`, `ponytail`, `caveman`, `pixelfx` (+ `openai-codex`, `unity-agent-plugin` 마켓플레이스) | Claude |
 | MCP | `unity-editor-mcp` (Unity CLI가 있을 때만) | Claude |
 | MCP | `notion`, `unityMCP` (`http://127.0.0.1:8080/mcp`) | Codex |
@@ -46,7 +46,7 @@ cd Agent-setup
 설치하지 않는 것:
 
 - Notion MCP 로그인: PC마다 첫 사용 때 OAuth 로그인이 필요합니다.
-- REA 분석 엔진(Ghidra, JDK): `npx -y rea-agents@6.8.0 doctor` 안내를 따라 따로 설치합니다.
+- REA 분석 엔진(Ghidra, JDK): `npx -y rea-agents@7.2.0 doctor` 안내를 따라 따로 설치합니다.
 - 특정 프로젝트에만 등록한 MCP와 플러그인, Codex 앱에 기본 포함된 스킬과 플러그인
 
 ## 다른 PC에 변경 반영
