@@ -84,21 +84,6 @@ def write_atomic(path, data, original=None):
         pending.unlink(missing_ok=True)
 
 
-def git_bash(git):
-    configured = os.environ.get("CLAUDE_CODE_GIT_BASH_PATH")
-    if configured:
-        candidates = [Path(configured)]
-    else:
-        candidates = [
-            Path(git).parent.parent / "bin" / "bash.exe",
-            Path(os.environ["ProgramFiles"]) / "Git" / "bin" / "bash.exe",
-        ]
-    for candidate in candidates:
-        if candidate.is_file():
-            return candidate.resolve()
-    raise RuntimeError("Git Bash was not found. Set CLAUDE_CODE_GIT_BASH_PATH to its bash.exe.")
-
-
 def install_agent_statusline(programs):
     installed = programs / "agent-setup" / VERSION / "agent-statusline.exe"
     existing = programs / "agent-statusline" / installed.name
@@ -200,7 +185,7 @@ def configure_codex(codex, agent, wrapper):
                 process.wait(timeout=5)
 
 
-def claude_settings(bash, statusline):
+def claude_settings(statusline):
     config_dir = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
     path = config_dir / "settings.json"
     original = path.read_bytes() if path.exists() else b""
@@ -209,8 +194,8 @@ def claude_settings(bash, statusline):
         raise RuntimeError(f"{path} must contain a JSON object.")
     current = settings.get("statusLine")
     new_statusline = dict(current) if isinstance(current, dict) else {}
-    command = f"{shlex.quote(bash.as_posix())} {shlex.quote(statusline.as_posix())}"
-    new_statusline.update(type="command", command=command)
+    command = f"node {shlex.quote(statusline.as_posix())}"
+    new_statusline.update(type="command", command=command, padding=0, refreshInterval=1)
     if current == new_statusline:
         return None
 
@@ -242,14 +227,14 @@ def install_extensions(claude):
 def main():
     if os.name != "nt":
         raise RuntimeError("This setup targets Windows with Git for Windows.")
-    commands = {name: shutil.which(name) for name in ("codex", "claude", "git", "jq", "npx")}
+    commands = {name: shutil.which(name) for name in ("codex", "claude", "git", "node", "npx")}
     missing = [name for name, path in commands.items() if path is None]
     if missing:
         raise RuntimeError(f"Install these commands and reopen PowerShell: {', '.join(missing)}.")
 
     wrapper = (ROOT / "codex" / "agent-statusline-context.py").resolve(strict=True)
-    statusline = (ROOT / "claude" / "statusline.sh").resolve(strict=True)
-    update = claude_settings(git_bash(commands["git"]), statusline)
+    statusline = (ROOT / "claude" / "statusline" / "lucian-ref-frames.js").resolve(strict=True)
+    update = claude_settings(statusline)
     agent = install_agent_statusline(Path(os.environ["LOCALAPPDATA"]) / "Programs")
 
     configure_codex(commands["codex"], agent, wrapper)
