@@ -212,10 +212,31 @@ def run(name, command):
     return [] if result.returncode == 0 else [name]
 
 
+def install_wonders_inputs():
+    """Fetch the files this skill reads from outside its folder, which the skills CLI does not copy."""
+    for agent in (".agents", ".claude"):  # Separate copies when Windows does not allow symlinks.
+        folder = Path.home() / agent / "skills" / "afterbloom-paper-wonders"
+        for name, (source, digest) in json.loads((folder / "inputs.json").read_text("utf-8")).items():
+            target = folder / "shared" / name
+            if target.is_file() and hashlib.sha256(target.read_bytes()).hexdigest() == digest:
+                continue
+            url = f"https://raw.githubusercontent.com/d8dzmf5mfn/afterbloom-paper-diorama/main/{source}"
+            with urlopen(url, timeout=30) as response:
+                data = response.read()
+            if hashlib.sha256(data).hexdigest() != digest:
+                raise RuntimeError(f"The checksum of {source} does not match.")
+            write_atomic(target, data)
+
+
 def install_extensions(claude):
     failed = []
     for name, command in EXTENSIONS:
         failed += run(name, command)
+    try:
+        install_wonders_inputs()
+    except (OSError, ValueError, RuntimeError) as error:
+        print(f"afterbloom-paper-wonders shared files: {error}")
+        failed.append("afterbloom-paper-wonders shared files")
     for name, server in CLAUDE_MCP.items():
         if subprocess.run([claude, "mcp", "get", name], capture_output=True).returncode == 0:
             continue
