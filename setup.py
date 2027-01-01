@@ -39,6 +39,7 @@ EXTENSIONS = [
     skill("Unity-Technologies/skills", "unity-cli", "claude-code", "codex"),
     skill("xikhar/pixelcore", "pixelcore", "claude-code"),
     skill("DeadInternetStudios/wet-pixels", "pixel", "claude-code", "codex"),
+    skill("d8dzmf5mfn/afterbloom-paper-diorama", "afterbloom-*", "claude-code", "codex"),
     ("REA MCP and skill", ["npx", "-y", "rea-agents@7.2.0", "setup", "--yes", "--client", "claude_code", "--client", "codex"]),
     *[(f"Claude marketplace {repo}", ["claude", "plugin", "marketplace", "add", repo]) for repo in (
         "cathrynlavery/diagram-design",
